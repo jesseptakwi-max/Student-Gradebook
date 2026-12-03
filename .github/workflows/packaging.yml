@@ -1,0 +1,76 @@
+name: Build and Package Student Grade Book
+
+on:
+  push:
+    branches:
+      - main
+      - feature/packaging-installers
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  windows:
+    name: Windows Build and Installer
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          choco install nsis --yes --no-progress
+          "C:\Program Files (x86)\NSIS" >> $env:GITHUB_PATH
+
+      - name: Configure project
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build application and tests
+        run: cmake --build build --config Release --parallel
+
+      - name: Run unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Create Windows installer
+        run: cpack --config build/CPackConfig.cmake -C Release -G NSIS
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: StudentGradeBook-Windows-Installer
+          path: StudentGradeBook-1.0.0-Windows.exe
+          if-no-files-found: error
+
+  macos:
+    name: macOS Build and Installer
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure project
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build application and tests
+        run: cmake --build build --config Release --parallel
+
+      - name: Run unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Create macOS installer
+        run: cpack --config build/CPackConfig.cmake -G productbuild
+
+      - name: Upload macOS installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: StudentGradeBook-macOS-Installer
+          path: StudentGradeBook-1.0.0-macOS.pkg
+          if-no-files-found: error

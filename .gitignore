@@ -20,3 +20,7 @@ test_gradebook.dat
 # Temporary code review files
 student-gradebook-review/
 student-gradebook-review.zip
+# CPack generated installers and staging files
+_CPack_Packages/
+StudentGradeBook-*.pkg
+StudentGradeBook-*.exe

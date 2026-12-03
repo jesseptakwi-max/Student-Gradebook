@@ -1,5 +1,6 @@
 
 #include "GradeBook.h"
+#include "AppDataPaths.h"
 
 #include <cmath>
 #include <exception>
@@ -96,7 +97,18 @@ void printScale(const GradeScale& scale) {
 int main() {
     GradeBook book;
 
-    const std::filesystem::path saveFile("gradebook.dat");
+    std::filesystem::path saveFile;
+
+    try {
+        saveFile = AppDataPaths::getSaveFilePath();
+    } catch (const std::exception& e) {
+        std::cerr
+            << "ERROR: Could not determine the grade book "
+            << "save location.\n"
+            << "Reason: " << e.what() << '\n';
+        return 1;
+    }
+
     std::error_code fileError;
 
     const bool saveFileExists =
@@ -104,7 +116,7 @@ int main() {
 
     if (fileError) {
         std::cerr
-            << "Error: Could not check gradebook.dat: "
+            << "Error: Could not check the grade book save file: "
             << fileError.message() << '\n';
 
         return 1;
@@ -113,10 +125,12 @@ int main() {
     if (saveFileExists) {
         try {
             book.load(saveFile.string());
-            std::cout << "Loaded gradebook.dat\n";
+            std::cout
+                << "Loaded grade book from: "
+                << saveFile << '\n';
         } catch (const std::exception& e) {
             std::cerr
-                << "ERROR: An existing gradebook.dat file "
+                << "ERROR: An existing grade book file "
                 << "could not be loaded.\n"
                 << "Reason: " << e.what() << '\n'
                 << "The application will close without "
@@ -312,13 +326,13 @@ int main() {
             }
 
             else if (choice == "13") {
-                book.save("gradebook.dat");
-                std::cout << "Saved to gradebook.dat\n";
+                book.save(saveFile.string());
+                std::cout << "Saved grade book to: " << saveFile << '\n';
             }
 
             else if (choice == "14") {
-                book.load("gradebook.dat");
-                std::cout << "Loaded gradebook.dat\n";
+                book.load(saveFile.string());
+                std::cout << "Loaded grade book from: " << saveFile << '\n';
             }
 
             else {
