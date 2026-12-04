@@ -110,3 +110,121 @@ Responsibilities:
 - Add and list courses.
 - Enrol students in courses.
 - Prevent duplicate enrolments
+- Associate assessments with student-course enrolments.
+- Calculate aggregate percentages and final letter grades.
+- Generate student and course results.
+- Coordinate saving and loading application data.
+- Enforce business rules, including validation and duplicate prevention.
+
+### 3.6 Repository<T>
+
+A generic templated component used to manage collections of records.
+
+Responsibilities:
+- Store objects of a specified type.
+- Add, find, update, and remove records.
+- Provide access to stored records.
+
+## 4. Relationships Between Components
+
+- A student can enrol in multiple courses.
+- A course can have multiple enrolled students.
+- A student-course enrolment can have multiple assessment results.
+- Assessment results store earned scores and maximum possible scores.
+- `GradeBook` coordinates students, courses, enrolments, and assessments.
+- `GradeScale` converts calculated percentages into letter grades.
+- `Repository<T>` provides reusable storage functionality.
+- `AppDataPaths` determines the appropriate application data location for the operating system.
+
+## 5. Technologies
+
+- C++17
+- Object-Oriented Programming
+- Standard Template Library (STL)
+- C++ Templates
+- CMake
+- Catch2 and CTest
+- Git and GitHub
+- GitHub Actions
+- CPack for application packaging
+
+## 6. Project Structure
+
+```text
+Student-Gradebook/
+├── include/
+│   ├── Student.h
+│   ├── Course.h
+│   ├── Assessment.h
+│   ├── GradeScale.h
+│   ├── GradeBook.h
+│   ├── Repository.h
+│   └── AppDataPaths.h
+├── src/
+│   ├── Student.cpp
+│   ├── Course.cpp
+│   ├── Assessment.cpp
+│   ├── GradeScale.cpp
+│   ├── GradeBook.cpp
+│   └── main.cpp
+├── tests/
+│   └── test_main.cpp
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── TEAM_PLAN.md
+│   ├── TEST_PLAN.md
+│   └── FINAL_REPORT_OUTLINE.md
+├── .github/
+│   └── workflows/
+│       └── packaging.yml
+├── CMakeLists.txt
+├── README.md
+├── LICENSE
+└── .gitignore
+
+## 7. Data Persistence
+
+The application saves grade-book information to a local data file.
+
+`AppDataPaths` determines the platform-specific application data directory:
+
+- Windows: `%APPDATA%/StudentGradeBook/gradebook.dat`
+- macOS: `~/Library/Application Support/StudentGradeBook/gradebook.dat`
+- Linux: `$XDG_DATA_HOME/StudentGradeBook/gradebook.dat`, or `~/.local/share/StudentGradeBook/gradebook.dat` when `XDG_DATA_HOME` is not set.
+
+The application creates the required directory when necessary. It also supports migrating an existing `gradebook.dat` file from the working directory when the destination file does not already exist.
+
+This keeps application data separate from the executable and allows saved records to remain available after the application is restarted or updated.
+
+## 8. Development and Integration
+
+The team uses Git and GitHub for version control and collaboration.
+
+- Development branches isolate individual contributions.
+- Pull requests are used to review and integrate changes.
+- The integration branch combines and tests team contributions.
+- GitHub Actions workflows build and test the application on supported platforms.
+- Release workflows package the application for distribution.
+
+Detailed team assignments and collaboration procedures are documented in `docs/TEAM_PLAN.md`.
+
+## 9. Testing
+
+The project uses automated unit testing with Catch2 and CTest.
+
+Tests cover:
+- Student creation and validation.
+- Course creation and validation.
+- Assessment score validation.
+- Assessment percentage calculations.
+- Grade-scale conversion.
+- Student enrolment.
+- Duplicate enrolment prevention.
+- GradeBook operations and calculations.
+- Repository operations.
+- Invalid input and error handling.
+- Data persistence.
+
+The application is also checked through manual command-line testing, including saving data, restarting the application, and verifying that previously saved records are restored.
+
+Detailed test cases and procedures are documented in `docs/TEST_PLAN.md`.
